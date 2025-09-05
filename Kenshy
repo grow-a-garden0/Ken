@@ -1,0 +1,188 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+-- Load Spawner
+local Spawner = loadstring(game:HttpGet("https://gitlab.com/darkdark/dark/-/raw/main/Spawner.lua"))()
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.Name = "PetSpawnerUI"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Main Frame
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 240, 0, 170)
+mainFrame.Position = UDim2.new(0.5, -120, 0.5, -85)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+
+-- Dragging
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+	local delta = input.Position - dragStart
+	TweenService:Create(mainFrame, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+		Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	}):Play()
+end
+mainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then dragging = false end
+		end)
+	end
+end)
+mainFrame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then update(input) end
+end)
+
+-- Title Bar
+local titleBar = Instance.new("Frame", mainFrame)
+titleBar.Size = UDim2.new(1, 0, 0, 25)
+titleBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+titleBar.BorderSizePixel = 0
+Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0, 8)
+
+local title = Instance.new("TextLabel", titleBar)
+title.Size = UDim2.new(1, -25, 1, 0)
+title.Position = UDim2.new(0, 5, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "🐾 Pet Spawner"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local closeButton = Instance.new("TextButton", titleBar)
+closeButton.Size = UDim2.new(0, 25, 1, 0)
+closeButton.Position = UDim2.new(1, -25, 0, 0)
+closeButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.TextSize = 16
+closeButton.BorderSizePixel = 0
+closeButton.MouseButton1Click:Connect(function() screenGui:Destroy() end)
+
+-- Input Boxes
+local petNameBox = Instance.new("TextBox", mainFrame)
+petNameBox.Size = UDim2.new(1, -20, 0, 25)
+petNameBox.Position = UDim2.new(0, 10, 0, 35)
+petNameBox.PlaceholderText = "Enter Pet Name"
+petNameBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+petNameBox.BorderSizePixel = 0
+petNameBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local kgBox = Instance.new("TextBox", mainFrame)
+kgBox.Size = UDim2.new(0.5, -12, 0, 25)
+kgBox.Position = UDim2.new(0, 10, 0, 65)
+kgBox.PlaceholderText = "KG"
+kgBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+kgBox.BorderSizePixel = 0
+kgBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local ageBox = Instance.new("TextBox", mainFrame)
+ageBox.Size = UDim2.new(0.5, -12, 0, 25)
+ageBox.Position = UDim2.new(0.5, 2, 0, 65)
+ageBox.PlaceholderText = "Age"
+ageBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ageBox.BorderSizePixel = 0
+ageBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Buttons
+local spawnButton = Instance.new("TextButton", mainFrame)
+spawnButton.Size = UDim2.new(0.5, -15, 0, 30)
+spawnButton.Position = UDim2.new(0, 10, 0, 105)
+spawnButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+spawnButton.BorderSizePixel = 0
+spawnButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+spawnButton.Text = "Spawn Pet"
+spawnButton.Font = Enum.Font.SourceSansBold
+spawnButton.TextSize = 15
+Instance.new("UICorner", spawnButton).CornerRadius = UDim.new(0, 6)
+
+local dupeButton = Instance.new("TextButton", mainFrame)
+dupeButton.Size = UDim2.new(0.5, -15, 0, 30)
+dupeButton.Position = UDim2.new(0.5, 5, 0, 105)
+dupeButton.BackgroundColor3 = Color3.fromRGB(0, 100, 180)
+dupeButton.BorderSizePixel = 0
+dupeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+dupeButton.Text = "Spawn x10"
+dupeButton.Font = Enum.Font.SourceSansBold
+dupeButton.TextSize = 15
+Instance.new("UICorner", dupeButton).CornerRadius = UDim.new(0, 6)
+
+-- Progress Bar
+local progressBar = Instance.new("Frame", mainFrame)
+progressBar.Size = UDim2.new(1, -20, 0, 12)
+progressBar.Position = UDim2.new(0, 10, 1, -25)
+progressBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+progressBar.BorderSizePixel = 0
+Instance.new("UICorner", progressBar).CornerRadius = UDim.new(0, 6)
+
+local fillBar = Instance.new("Frame", progressBar)
+fillBar.Size = UDim2.new(0, 0, 1, 0)
+fillBar.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+fillBar.BorderSizePixel = 0
+Instance.new("UICorner", fillBar).CornerRadius = UDim.new(0, 6)
+
+local gradient = Instance.new("UIGradient", fillBar)
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 120, 255))
+}
+
+-- Cooldown
+local onCooldown = false
+local cooldownTime = 5
+
+local function startCooldown()
+	onCooldown = true
+	fillBar.Size = UDim2.new(0, 0, 1, 0)
+	TweenService:Create(fillBar, TweenInfo.new(cooldownTime, Enum.EasingStyle.Linear), {
+		Size = UDim2.new(1, 0, 1, 0)
+	}):Play()
+	task.wait(cooldownTime)
+	fillBar.Size = UDim2.new(0, 0, 1, 0)
+	onCooldown = false
+end
+
+-- Functions
+local function spawnPet(mult)
+	if onCooldown then return end
+	local petName = petNameBox.Text
+	local kg = tonumber(kgBox.Text) or 1
+	local age = tonumber(ageBox.Text) or 1
+	if petName ~= "" then
+		for i = 1, mult do
+			Spawner.SpawnPet(petName, kg, age)
+		end
+		startCooldown()
+	end
+end
+
+spawnButton.MouseButton1Click:Connect(function() spawnPet(1) end)
+dupeButton.MouseButton1Click:Connect(function() spawnPet(10) end)
+
+-- Credit
+local credit = Instance.new("TextLabel", mainFrame)
+credit.Size = UDim2.new(1, 0, 0, 15)
+credit.Position = UDim2.new(0, 0, 1, -15)
+credit.BackgroundTransparency = 1
+credit.Text = "Made by Kenshy"
+credit.TextColor3 = Color3.fromRGB(200, 200, 200)
+credit.Font = Enum.Font.SourceSansItalic
+credit.TextSize = 10
+credit.TextXAlignment = Enum.TextXAlignment.Center
